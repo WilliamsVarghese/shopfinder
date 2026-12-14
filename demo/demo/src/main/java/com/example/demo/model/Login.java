@@ -1,26 +1,33 @@
 package com.example.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * User and shopkeeper account document stored in the {@code logins} collection.
+ */
 @Document(collection = "logins")
 public class Login {
     @Id
     private String id;
     private String username;
+
+    @JsonIgnore
     private String password;
-    private String role = "SHOPKEEPER"; // Default value in uppercase
-    private String status = "ACTIVE"; // Default value
+
+    private String role = "SHOPKEEPER";
+    private String status = "ACTIVE";
     private String name;
+    private String shopName;
+    private String location;
     private String address;
     private String phone;
     private String email;
 
-    // Default constructor
     public Login() {
     }
 
-    // Getters and Setters
     public String getId() {
         return id;
     }
@@ -37,6 +44,7 @@ public class Login {
         this.username = username;
     }
 
+    @JsonIgnore
     public String getPassword() {
         return password;
     }
@@ -53,12 +61,36 @@ public class Login {
         this.role = role;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public String getName() {
         return name;
     }
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getShopName() {
+        return shopName;
+    }
+
+    public void setShopName(String shopName) {
+        this.shopName = shopName;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
     }
 
     public String getAddress() {
@@ -83,13 +115,5 @@ public class Login {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
     }
 }

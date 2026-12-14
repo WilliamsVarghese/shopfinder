@@ -5,7 +5,11 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.List;
 
 public interface ProductRepository extends MongoRepository<Product, String> {
-    List<Product> findByShopName(String shopName);
+    List<Product> findByShopNameIgnoreCase(String shopName);
+
+    List<Product> findByOwnerUsername(String ownerUsername);
 
     List<Product> findByNameContainingIgnoreCase(String name);
+
+    List<Product> findByCategoryIgnoreCase(String category);
 }

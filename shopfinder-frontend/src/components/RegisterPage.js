@@ -1,33 +1,48 @@
 import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { AUTH_ENDPOINTS } from '../config';
-import { useNavigate } from 'react-router-dom';
-import ReturnHomeButton from './common/ReturnHomeButton';
+import { saveAuthSession } from '../utils/auth';
 import Navbar from './common/Navbar';
 import StepProgress from './common/StepProgress';
 
-function RegisterPage() {
+export default function RegisterPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [message, setMessage] = useState('');
+  const [isSuccess, setIsSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  
-  // Form state
+
   const [formData, setFormData] = useState({
+    role: 'USER',
     username: '',
     password: '',
     name: '',
+    shopName: '',
+    location: 'Kochi',
     address: '',
     phone: '',
-    email: ''
+    email: '',
+    openingHours: '8:00 AM - 9:30 PM',
   });
 
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setMessage('');
+    setIsSuccess(false);
+  };
+
   const validateStep1 = () => {
-    if (formData.username.length < 3) {
-      setMessage('Username must be at least 3 characters long');
+    if (formData.username.trim().length < 3) {
+      setMessage('Username must be at least 3 characters long.');
+      return false;
+    }
+    if (!/^[a-zA-Z0-9._-]+$/.test(formData.username.trim())) {
+      setMessage('Username can only use letters, numbers, ".", "_" or "-".');
       return false;
     }
     if (formData.password.length < 6) {
-      setMessage('Password must be at least 6 characters long');
+      setMessage('Password must be at least 6 characters long.');
       return false;
     }
     return true;
@@ -38,31 +53,26 @@ function RegisterPage() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!formData.name.trim()) {
-      setMessage('Please enter your full name');
+      setMessage('Please enter your full name.');
+      return false;
+    }
+    if (formData.role === 'SHOPKEEPER' && !formData.shopName.trim()) {
+      setMessage('Please enter your supermarket / shop name.');
       return false;
     }
     if (!formData.address.trim()) {
-      setMessage('Please enter your address');
+      setMessage('Please enter an address.');
       return false;
     }
-    if (!phoneRegex.test(formData.phone)) {
-      setMessage('Please enter a valid 10-digit phone number');
+    if (!phoneRegex.test(formData.phone.trim())) {
+      setMessage('Please enter a valid 10-digit phone number.');
       return false;
     }
-    if (!emailRegex.test(formData.email)) {
-      setMessage('Please enter a valid email address');
+    if (!emailRegex.test(formData.email.trim())) {
+      setMessage('Please enter a valid email address.');
       return false;
     }
     return true;
-  };
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    setMessage(''); // Clear error message on input change
   };
 
   const handleNextStep = async (e) => {
@@ -71,37 +81,26 @@ function RegisterPage() {
 
     setIsLoading(true);
     setMessage('');
-
     try {
-      // Step 1: Send only username and password
-  const response = await fetch(AUTH_ENDPOINTS.REGISTER_STEP1, {
+      const response = await fetch(AUTH_ENDPOINTS.REGISTER_STEP1, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: formData.username,
-          password: formData.password
+          username: formData.username.trim(),
+          password: formData.password,
         }),
       });
-
-      const data = await response.json();
-      
+      const data = await response.json().catch(() => ({}));
       if (response.ok) {
         setStep(2);
-        setMessage(''); // Clear any messages on success
       } else {
-        setMessage(data.message || 'Username validation failed. Please try a different username.');
+        setMessage(data.message || 'Username check failed.');
       }
-    } catch (error) {
-      console.error('Registration Step 1 error:', error);
-      setMessage('Server error. Please ensure backend is running.');
+    } catch {
+      setMessage('Could not reach backend server.');
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handlePrevStep = () => {
-    setStep(1);
-    setMessage('');
   };
 
   const handleSubmit = async (e) => {
@@ -110,83 +109,125 @@ function RegisterPage() {
 
     setIsLoading(true);
     setMessage('');
-
     try {
-      // Step 2: Send all user data
-  const response = await fetch(AUTH_ENDPOINTS.REGISTER_STEP2, {
+      const response = await fetch(AUTH_ENDPOINTS.REGISTER_STEP2, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData), // Send complete form data
+        body: JSON.stringify({
+          ...formData,
+          username: formData.username.trim(),
+          name: formData.name.trim(),
+          shopName: formData.shopName.trim(),
+          location: formData.location.trim(),
+          address: formData.address.trim(),
+          phone: formData.phone.trim(),
+          email: formData.email.trim(),
+        }),
       });
+      const data = await response.json().catch(() => ({}));
 
-      const data = await response.json();
-      
-      if (response.ok) {
-        setMessage('Registration successful! Redirecting to login...');
-        setTimeout(() => navigate('/login'), 1500);
+      if (response.ok && data.token) {
+        saveAuthSession(data);
+        setIsSuccess(true);
+        setMessage('Account created! Redirecting...');
+        setTimeout(() => {
+          navigate(formData.role === 'SHOPKEEPER' ? '/shopkeeper-dashboard' : '/user');
+        }, 800);
       } else {
-        setMessage(data.message || 'Registration failed. Please try again.');
+        setMessage(data.message || 'Registration failed.');
       }
-    } catch (error) {
-      console.error('Registration Step 2 error:', error);
-      setMessage('Server error. Please ensure backend is running.');
+    } catch {
+      setMessage('Could not reach backend server.');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-gray-100">
+    <div className="min-h-screen bg-slate-50">
       <Navbar />
-      <ReturnHomeButton />
 
-      <div className="max-w-md mx-auto pt-20 px-4">
-        <div className="bg-white rounded-xl shadow-lg p-8">
-          <h2 className="text-2xl font-bold text-center text-gray-900 mb-6">
-            Create Your Account
-          </h2>
+      <div className="max-w-lg mx-auto px-4 py-10">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+          <div className="text-center mb-6">
+            <h1 className="text-2xl font-extrabold text-slate-900">Create your account</h1>
+            <p className="text-sm text-slate-500 mt-1">
+              Join as a shopper or list your neighborhood supermarket
+            </p>
+          </div>
 
           <StepProgress currentStep={step} totalSteps={2} />
 
+          {/* Role Toggle */}
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 mb-6">
+            <button
+              type="button"
+              onClick={() => setFormData((prev) => ({ ...prev, role: 'USER' }))}
+              className={`py-2 px-3 rounded-lg text-sm font-semibold transition-colors ${
+                formData.role === 'USER'
+                  ? 'bg-white text-emerald-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Customer
+            </button>
+            <button
+              type="button"
+              onClick={() => setFormData((prev) => ({ ...prev, role: 'SHOPKEEPER' }))}
+              className={`py-2 px-3 rounded-lg text-sm font-semibold transition-colors ${
+                formData.role === 'SHOPKEEPER'
+                  ? 'bg-white text-emerald-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Shopkeeper
+            </button>
+          </div>
+
           {message && (
-            <div className={`mb-6 p-3 rounded-md ${
-              message.includes('success') 
-                ? 'bg-green-50 text-green-700 border-l-4 border-green-500'
-                : 'bg-red-50 text-red-700 border-l-4 border-red-500'
-            }`}>
+            <div
+              className={`mb-5 p-3.5 rounded-xl text-sm border ${
+                isSuccess
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-rose-50 text-rose-700 border-rose-200'
+              }`}
+              role="alert"
+            >
               {message}
             </div>
           )}
 
           {step === 1 ? (
-            <form onSubmit={handleNextStep} className="space-y-6">
+            <form onSubmit={handleNextStep} className="space-y-4">
               <div>
-                <label htmlFor="username" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="username" className="block text-sm font-semibold text-slate-700 mb-1">
                   Username
                 </label>
                 <input
                   id="username"
-                  type="text"
                   name="username"
+                  type="text"
                   value={formData.username}
                   onChange={handleInputChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="At least 3 characters"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
                   required
                   minLength={3}
                 />
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="password" className="block text-sm font-semibold text-slate-700 mb-1">
                   Password
                 </label>
                 <input
                   id="password"
-                  type="password"
                   name="password"
+                  type="password"
                   value={formData.password}
                   onChange={handleInputChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="At least 6 characters"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
                   required
                   minLength={6}
                 />
@@ -194,106 +235,155 @@ function RegisterPage() {
 
               <button
                 type="submit"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                disabled={isLoading}
+                className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors"
               >
-                Next Step
+                {isLoading ? 'Checking availability...' : 'Continue'}
               </button>
             </form>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-1">
                   Full Name
                 </label>
                 <input
                   id="name"
-                  type="text"
                   name="name"
+                  type="text"
                   value={formData.name}
                   onChange={handleInputChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
                   required
                 />
               </div>
 
+              {formData.role === 'SHOPKEEPER' && (
+                <>
+                  <div>
+                    <label htmlFor="shopName" className="block text-sm font-semibold text-slate-700 mb-1">
+                      Supermarket / Shop Name
+                    </label>
+                    <input
+                      id="shopName"
+                      name="shopName"
+                      type="text"
+                      placeholder="e.g., SpiceTown Supermarket"
+                      value={formData.shopName}
+                      onChange={handleInputChange}
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                      required
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="location" className="block text-sm font-semibold text-slate-700 mb-1">
+                        Area / City
+                      </label>
+                      <input
+                        id="location"
+                        name="location"
+                        type="text"
+                        placeholder="e.g., Edappally, Kochi"
+                        value={formData.location}
+                        onChange={handleInputChange}
+                        className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="openingHours" className="block text-sm font-semibold text-slate-700 mb-1">
+                        Opening Hours
+                      </label>
+                      <input
+                        id="openingHours"
+                        name="openingHours"
+                        type="text"
+                        value={formData.openingHours}
+                        onChange={handleInputChange}
+                        className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
               <div>
-                <label htmlFor="address" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="address" className="block text-sm font-semibold text-slate-700 mb-1">
                   Address
                 </label>
                 <textarea
                   id="address"
                   name="address"
+                  rows="2"
                   value={formData.address}
                   onChange={handleInputChange}
-                  rows="3"
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
                   required
                 />
               </div>
 
-              <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
-                  Phone Number
-                </label>
-                <input
-                  id="phone"
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                  required
-                  pattern="\d{10}"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="phone" className="block text-sm font-semibold text-slate-700 mb-1">
+                    Phone (10 digits)
+                  </label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    pattern="\d{10}"
+                    value={formData.phone}
+                    onChange={handleInputChange}
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-1">
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                    required
+                  />
+                </div>
               </div>
 
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                  Email Address
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                  required
-                />
-              </div>
-
-              <div className="flex space-x-4">
+              <div className="flex gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={handlePrevStep}
-                  className="flex-1 py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  onClick={() => {
+                    setStep(1);
+                    setMessage('');
+                  }}
+                  className="flex-1 py-3 px-4 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-50"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-blue-400 disabled:cursor-not-allowed"
+                  className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white font-semibold"
                 >
-                  {isLoading ? (
-                    <span className="flex items-center justify-center">
-                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                      </svg>
-                      Registering...
-                    </span>
-                  ) : (
-                    'Complete Registration'
-                  )}
+                  {isLoading ? 'Creating...' : 'Complete Sign Up'}
                 </button>
               </div>
             </form>
           )}
+
+          <p className="mt-6 text-center text-sm text-slate-600">
+            Already have an account?{' '}
+            <Link to="/login" className="font-semibold text-emerald-700 hover:text-emerald-800">
+              Sign in
+            </Link>
+          </p>
         </div>
       </div>
     </div>
   );
 }
-
-export default RegisterPage;

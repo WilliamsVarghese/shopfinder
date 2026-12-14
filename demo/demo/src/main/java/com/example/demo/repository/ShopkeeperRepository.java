@@ -5,8 +5,9 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.List;
 
 public interface ShopkeeperRepository extends MongoRepository<Shopkeeper, String> {
-    Shopkeeper findByName(String name);
+    Shopkeeper findByNameIgnoreCase(String name);
 
-    // search shops whose location contains the given text (case-insensitive)
+    Shopkeeper findByUsername(String username);
+
     List<Shopkeeper> findByLocationContainingIgnoreCase(String location);
 }
