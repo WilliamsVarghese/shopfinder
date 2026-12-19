@@ -49,28 +49,42 @@ export default function ShopDetailPage() {
           </Link>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 mb-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <span className="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
-                {shop?.location || 'Local Supermarket'}
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                {shop?.name || decodedShop}
-              </h1>
-              {shop?.tagline && <p className="text-sm text-slate-600 mt-1">{shop.tagline}</p>}
-            </div>
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+          <div className="relative h-44 sm:h-52 overflow-hidden">
+            <img
+              src="/images/supermarket-banner.jpg"
+              alt={shop?.name || decodedShop}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-900/70 to-emerald-950/30 flex items-end">
+              <div className="p-6 sm:p-8 text-white w-full flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                  <span className="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/30 mb-2">
+                    {shop?.location || 'Local Supermarket'}
+                  </span>
+                  <h1 className="text-2xl sm:text-4xl font-extrabold">
+                    {shop?.name || decodedShop}
+                  </h1>
+                  {shop?.tagline && <p className="text-sm text-emerald-100/90 mt-1">{shop.tagline}</p>}
+                </div>
 
-            {shop && (
-              <div className="text-sm text-slate-600 space-y-1 bg-slate-50 border border-slate-200 rounded-xl p-4">
-                <p><span className="font-semibold text-slate-800">Address:</span> {shop.address}</p>
-                <p><span className="font-semibold text-slate-800">Hours:</span> {shop.openingHours || '8:00 AM - 9:30 PM'}</p>
-                <p><span className="font-semibold text-slate-800">Phone:</span> {shop.phone}</p>
+                {shop && (
+                  <div className="text-xs sm:text-sm text-slate-800 space-y-1 bg-white/95 backdrop-blur rounded-2xl p-4 shadow-lg">
+                    <p><span className="font-bold text-slate-900">Address:</span> {shop.address}</p>
+                    <p><span className="font-bold text-slate-900">Hours:</span> {shop.openingHours || '8:00 AM - 9:30 PM'}</p>
+                    <p>
+                      <span className="font-bold text-slate-900">Phone:</span>{' '}
+                      <a href={`tel:${shop.phone}`} className="text-emerald-700 font-semibold hover:underline">
+                        {shop.phone}
+                      </a>
+                    </p>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="p-5 flex flex-wrap gap-2">
             {GROCERY_CATEGORIES.map((cat) => (
               <button
                 key={cat}

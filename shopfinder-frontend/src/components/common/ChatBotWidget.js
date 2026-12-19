@@ -126,7 +126,7 @@ export default function ChatBotWidget() {
     <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end">
       {isOpen && (
         <section
-          className="mb-3 w-[calc(100vw-2.5rem)] sm:w-[390px] h-[540px] max-h-[78vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
+          className="mb-3 w-[calc(100vw-2.5rem)] sm:w-[390px] h-[540px] max-h-[78vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-chat-pop origin-bottom-right"
           aria-label="ShopFinder AI Assistant"
         >
           {/* Header */}
@@ -342,12 +342,19 @@ export default function ChatBotWidget() {
       )}
 
       {/* Floating Toggle Button */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="h-14 px-5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xl hover:shadow-2xl transition-all flex items-center gap-2.5 font-semibold text-sm"
-        aria-label={isOpen ? 'Close AI assistant' : 'Open AI assistant'}
-      >
+      <div className="relative">
+        {!isOpen && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full bg-emerald-400 animate-pulse-ring pointer-events-none"
+          />
+        )}
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          className="relative h-14 px-5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transition-all flex items-center gap-2.5 font-bold text-sm"
+          aria-label={isOpen ? 'Close AI assistant' : 'Open AI assistant'}
+        >
         {isOpen ? (
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -359,7 +366,8 @@ export default function ChatBotWidget() {
           </svg>
         )}
         <span className="hidden sm:inline">{isOpen ? 'Close' : 'Ask AI'}</span>
-      </button>
+        </button>
+      </div>
     </div>
   );
 }

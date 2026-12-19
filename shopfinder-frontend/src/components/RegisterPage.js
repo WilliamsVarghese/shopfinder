@@ -147,14 +147,41 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-slate-50">
       <Navbar />
 
-      <div className="max-w-lg mx-auto px-4 py-10">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-          <div className="text-center mb-6">
-            <h1 className="text-2xl font-extrabold text-slate-900">Create your account</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Join as a shopper or list your neighborhood supermarket
+      <div className="max-w-5xl mx-auto px-4 py-10">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          {/* Left 3D Visual Panel */}
+          <div className="hidden lg:flex lg:col-span-5 relative bg-gradient-to-br from-emerald-50 to-teal-100 p-8 flex-col justify-between border-r border-slate-200">
+            <div>
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-emerald-700 border border-emerald-200 shadow-xs">
+                Join ShopFinder
+              </span>
+              <h2 className="text-2xl font-extrabold text-slate-900 mt-4 leading-snug">
+                Bring your supermarket or grocery list online.
+              </h2>
+              <p className="text-sm text-slate-600 mt-2">
+                New store accounts appear immediately in the Supermarkets directory and AI assistant results.
+              </p>
+            </div>
+            <div className="my-6 rounded-2xl overflow-hidden border border-white shadow-xl animate-float-3d">
+              <img
+                src="/images/storefront-3d.jpg"
+                alt="3D neighborhood grocery storefront"
+                className="w-full h-56 object-cover"
+              />
+            </div>
+            <p className="text-xs text-slate-500">
+              Free setup for local shoppers and neighborhood stores
             </p>
           </div>
+
+          {/* Right Form Panel */}
+          <div className="lg:col-span-7 p-8 sm:p-10">
+            <div className="text-center lg:text-left mb-6">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Create your account</h1>
+              <p className="text-sm text-slate-500 mt-1">
+                Join as a shopper or list your neighborhood supermarket
+              </p>
+            </div>
 
           <StepProgress currentStep={step} totalSteps={2} />
 
@@ -382,6 +409,7 @@ export default function RegisterPage() {
               Sign in
             </Link>
           </p>
+          </div>
         </div>
       </div>
     </div>

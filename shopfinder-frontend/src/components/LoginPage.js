@@ -81,14 +81,42 @@ export default function LoginPage() {
     <div className="min-h-screen bg-slate-50">
       <Navbar />
 
-      <div className="max-w-lg mx-auto px-4 py-12">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-          <div className="text-center mb-7">
-            <h1 className="text-2xl font-extrabold text-slate-900">Sign in to ShopFinder</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Access your shopper account or manage your supermarket inventory
+      <div className="max-w-5xl mx-auto px-4 py-10 sm:py-14">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          {/* Left 3D Visual Panel */}
+          <div className="hidden lg:flex lg:col-span-5 relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-8 flex-col justify-between text-white overflow-hidden">
+            <div className="absolute inset-0 hero-grid-pattern opacity-40 pointer-events-none" />
+            <div className="relative z-10">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                ShopFinder Portal
+              </span>
+              <h2 className="text-2xl font-extrabold mt-4 leading-snug">
+                Fresh local groceries, synced in real time.
+              </h2>
+              <p className="text-sm text-emerald-100/85 mt-2">
+                Compare prices as a shopper or manage stock &amp; store hours as a supermarket owner.
+              </p>
+            </div>
+            <div className="relative z-10 my-6 rounded-2xl overflow-hidden border border-white/20 shadow-2xl animate-float-3d">
+              <img
+                src="/images/hero-basket-3d.jpg"
+                alt="3D grocery basket"
+                className="w-full h-56 object-cover"
+              />
+            </div>
+            <p className="relative z-10 text-xs text-emerald-200/80">
+              Protected with BCrypt hashing &amp; signed JWT sessions
             </p>
           </div>
+
+          {/* Right Form Panel */}
+          <div className="lg:col-span-7 p-8 sm:p-10">
+            <div className="text-center lg:text-left mb-7">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Sign in to ShopFinder</h1>
+              <p className="text-sm text-slate-500 mt-1">
+                Access your shopper account or manage your supermarket inventory
+              </p>
+            </div>
 
           {error && (
             <div className="mb-6 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl" role="alert">
@@ -180,6 +208,7 @@ export default function LoginPage() {
               Create an account
             </Link>
           </p>
+          </div>
         </div>
       </div>
     </div>

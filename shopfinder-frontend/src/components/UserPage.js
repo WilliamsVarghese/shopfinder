@@ -113,19 +113,31 @@ export default function UserPage() {
       <Navbar />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header & Search Controls */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Explore Groceries</h1>
-              <p className="text-sm text-slate-500 mt-1">
+        {/* Visual Header Banner */}
+        <div className="relative rounded-3xl overflow-hidden shadow-md mb-6 h-44 sm:h-52">
+          <img
+            src="/images/supermarket-banner.jpg"
+            alt="Fresh supermarket produce"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-900/70 to-transparent flex items-center">
+            <div className="p-6 sm:p-10 text-white max-w-xl">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-100 mb-2">
+                Live Price Comparison
+              </span>
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">Explore Groceries</h1>
+              <p className="text-sm text-emerald-100/90 mt-1">
                 Compare prices across {Math.max(locations.length - 1, 0)} neighborhoods and build your shopping list
               </p>
             </div>
-            <div className="text-sm font-semibold text-slate-600">
-              Showing <span className="text-emerald-700">{filteredProducts.length}</span> of {allProducts.length} items
-            </div>
           </div>
+          <div className="hidden sm:block absolute bottom-5 right-6 px-4 py-2 rounded-xl bg-white/95 text-slate-900 text-sm font-semibold shadow-lg">
+            Showing <span className="text-emerald-700 font-extrabold">{filteredProducts.length}</span> of {allProducts.length} items
+          </div>
+        </div>
+
+        {/* Search & Filter Controls */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-8">
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5">
             <div className="md:col-span-5 relative">

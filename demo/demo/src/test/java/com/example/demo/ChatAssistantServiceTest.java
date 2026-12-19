@@ -36,10 +36,14 @@ class ChatAssistantServiceTest {
         ));
 
         when(productRepo.findAll()).thenReturn(List.of(
+                new Product("Kerala Matta Rice", 68.0, "Available", "Coastal Grocers & Dairy",
+                        "coastalgrocers", "Grains & Staples", "1 kg", "Aluva, Kochi"),
                 new Product("India Gate Basmati Rice", 145.0, "Available", "FreshMart Supermarket",
                         "freshmart", "Grains & Staples", "1 kg", "Edappally, Kochi"),
                 new Product("India Gate Basmati Rice", 138.0, "Available", "DailyNeeds Hypermarket",
-                        "dailyneeds", "Grains & Staples", "1 kg", "MG Road, Kochi")
+                        "dailyneeds", "Grains & Staples", "1 kg", "MG Road, Kochi"),
+                new Product("Arabica Filter Coffee", 210.0, "Out of Stock", "FreshMart Supermarket",
+                        "freshmart", "Beverages", "250 g", "Edappally, Kochi")
         ));
 
         service = new ChatAssistantService(shopRepo, productRepo, new ObjectMapper());
@@ -54,32 +58,61 @@ class ChatAssistantServiceTest {
     @Test
     void findsStoreByArea() {
         ChatResponse res = ask("stores in edappally");
-        assertEquals("local", res.getMode());
         assertEquals(1, res.getStores().size());
         assertEquals("FreshMart Supermarket", res.getStores().get(0).name());
-        assertTrue(res.getProducts().isEmpty());
     }
 
     @Test
-    void answersPhoneAndAddress() {
-        ChatResponse res = ask("phone and address for FreshMart");
-        assertEquals(1, res.getStores().size());
-        assertTrue(res.getReply().contains("9847011223"));
-        assertTrue(res.getReply().contains("42 NH Bypass"));
+    void answersPhoneSeparatelyFromAddress() {
+        ChatResponse phoneRes = ask("phone number for FreshMart");
+        assertTrue(phoneRes.getReply().contains("9847011223"));
+        assertFalse(phoneRes.getReply().contains("42 NH Bypass"));
+
+        ChatResponse addrRes = ask("address of FreshMart");
+        assertTrue(addrRes.getReply().contains("42 NH Bypass"));
+        assertFalse(addrRes.getReply().contains("9847011223"));
     }
 
     @Test
-    void findsStoreOpenLatest() {
+    void findsOnlyWinningLatestStore() {
         ChatResponse res = ask("which store stays open latest?");
-        assertTrue(res.getReply().contains("DailyNeeds Hypermarket"));
+        assertEquals(1, res.getStores().size());
+        assertEquals("DailyNeeds Hypermarket", res.getStores().get(0).name());
         assertTrue(res.getReply().contains("11:00 PM"));
     }
 
     @Test
-    void findsCheapestProduct() {
-        ChatResponse res = ask("cheapest basmati rice");
-        assertEquals(2, res.getProducts().size());
+    void ranksBasmatiAboveMattaRiceAndShowsSavings() {
+        ChatResponse res = ask("price of basmati rice");
+        assertEquals("India Gate Basmati Rice", res.getProducts().get(0).name());
         assertEquals(138.0, res.getProducts().get(0).price());
-        assertTrue(res.getReply().contains("DailyNeeds Hypermarket"));
+        assertTrue(res.getReply().contains("save ₹7.00"));
+    }
+
+    @Test
+    void listsOutOfStockItems() {
+        ChatResponse res = ask("out of stock items");
+        assertEquals(1, res.getProducts().size());
+        assertEquals("Arabica Filter Coffee", res.getProducts().get(0).name());
+    }
+
+    @Test
+    void filtersItemsUnderPrice() {
+        ChatResponse res = ask("items under 100");
+        assertEquals(1, res.getProducts().size());
+        assertEquals("Kerala Matta Rice", res.getProducts().get(0).name());
+    }
+
+    @Test
+    void greetingDoesNotDumpAllStoreCards() {
+        ChatResponse res = ask("hi");
+        assertTrue(res.getStores().isEmpty());
+        assertTrue(res.getReply().contains("3 supermarkets"));
+    }
+
+    @Test
+    void reflectsOffTopicQuestion() {
+        ChatResponse res = ask("tell me a joke");
+        assertTrue(res.getReply().contains("tell me a joke"));
     }
 }

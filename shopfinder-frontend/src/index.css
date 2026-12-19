@@ -4,4 +4,153 @@
 
 body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+@layer utilities {
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  .translate-z-10 {
+    transform: translateZ(24px);
+  }
+
+  .translate-z-20 {
+    transform: translateZ(42px);
+  }
+
+  .hero-grid-pattern {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+}
+
+@keyframes float3d {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 10px) rotateX(2deg) rotateY(-2deg);
+  }
+}
+
+@keyframes floatBadgeA {
+  0%, 100% {
+    transform: translate3d(0, 0, 40px) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 48px) rotate(1deg);
+  }
+}
+
+@keyframes floatBadgeB {
+  0%, 100% {
+    transform: translate3d(0, 0, 35px) rotate(1deg);
+  }
+  50% {
+    transform: translate3d(0, 9px, 45px) rotate(-1deg);
+  }
+}
+
+@keyframes orbDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.08);
+  }
+}
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes chatPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+.animate-float-3d {
+  animation: float3d 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-badge-a {
+  animation: floatBadgeA 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-badge-b {
+  animation: floatBadgeB 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-orb-drift {
+  animation: orbDrift 11s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-chat-pop {
+  animation: chatPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-3d,
+  .animate-float-badge-a,
+  .animate-float-badge-b,
+  .animate-orb-drift,
+  .animate-fade-up,
+  .animate-chat-pop,
+  .animate-pulse-ring {
+    animation: none !important;
+  }
 }
