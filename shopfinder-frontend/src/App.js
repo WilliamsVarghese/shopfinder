@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ShoppingListProvider } from './context/ShoppingListContext';
 import ShoppingListDrawer from './components/common/ShoppingListDrawer';
+import ChatBotWidget from './components/common/ChatBotWidget';
 import HomePage from './components/HomePage';
 import LoginPage from './components/LoginPage';
 import UserPage from './components/UserPage';
@@ -24,6 +25,7 @@ function App() {
           <Route path="/shopkeeper-dashboard" element={<ShopkeeperDashboard />} />
         </Routes>
         <ShoppingListDrawer />
+        <ChatBotWidget />
       </Router>
     </ShoppingListProvider>
   );

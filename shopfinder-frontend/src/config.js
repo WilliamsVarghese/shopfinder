@@ -27,6 +27,11 @@ export const SHOPKEEPER_ENDPOINTS = {
   SEARCH: (location) => `${API_URL}/shopkeepers/search?location=${encodeURIComponent(location)}`,
 };
 
+export const CHAT_ENDPOINTS = {
+  SEND: `${API_URL}/chat`,
+  STATUS: `${API_URL}/chat/status`,
+};
+
 export const GROCERY_CATEGORIES = [
   "All",
   "Fruits & Vegetables",

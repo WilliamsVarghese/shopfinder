@@ -25,6 +25,10 @@ public class RateLimitService {
     private final ConcurrentHashMap<String, Window> buckets = new ConcurrentHashMap<>();
 
     public boolean allowRequest(String key) {
+        return allowRequest(key, MAX_ATTEMPTS_PER_WINDOW);
+    }
+
+    public boolean allowRequest(String key, int maxPerWindow) {
         long now = System.currentTimeMillis();
         Window window = buckets.compute(key, (k, existing) -> {
             if (existing == null || now - existing.windowStart >= WINDOW_MS) {
@@ -32,7 +36,7 @@ public class RateLimitService {
             }
             return existing;
         });
-        return window.count.incrementAndGet() <= MAX_ATTEMPTS_PER_WINDOW;
+        return window.count.incrementAndGet() <= maxPerWindow;
     }
 
     public void reset(String key) {

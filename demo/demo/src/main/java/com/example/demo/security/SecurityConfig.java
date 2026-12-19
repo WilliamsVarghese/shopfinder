@@ -48,6 +48,8 @@ public class SecurityConfig {
                         .requestMatchers("/", "/test", "/error").permitAll()
                         .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/register-step1",
                                 "/api/auth/register-step2", "/api/auth/demo-accounts").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/chat/status").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/chat").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/my").hasRole("SHOPKEEPER")
                         .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/shopkeepers/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/products").hasRole("SHOPKEEPER")
